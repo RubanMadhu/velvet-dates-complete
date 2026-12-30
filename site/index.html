@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Velvet Dates</title>
+<meta name="claude:search" content="A black and gold shared job calendar. People add jobs with a partner company, code, quote and expenses, track who accepted them, completion and payment, and see monthly totals.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#15120d;--line:#3a3120;--gold:#d4af5a;--text:#f3ead7;--mute:#a99c80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Jost,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;color:var(--gold)}
+h2{font-size:20px}header,.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button,input,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button.on,.primary{background:var(--gold);color:#000;border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.grid span{text-align:center;color:var(--mute);font-size:12px}
+.day{min-height:62px;padding:4px;text-align:left;overflow:hidden}
+.day.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.chip{display:block;font-size:11px;white-space:nowrap;overflow:hidden;border-left:3px solid var(--gold);padding-left:3px;margin-top:2px}
+.chip.pending{border-color:var(--mute);color:var(--mute)}.chip.declined{border-color:#a5483f;text-decoration:line-through}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.mute{color:var(--mute)}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:grid;gap:3px;color:var(--mute);font-size:13px}label input,label select{width:100%;background:#000}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.stats .card{margin:0}.stats b{display:block;font:24px Marcellus,Georgia,serif;color:var(--gold)}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+#note{color:var(--gold)}
+:root{--card:#1f1808;--line:#806324;--gold:#ffcc3d}
+body{background:radial-gradient(ellipse at 50% 0,#4a3408,#000 65%) fixed #000}
+h1{font-size:34px;background:linear-gradient(100deg,#fff0a8,#ffbf1f 45%,#ffe58a 70%,#e09a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+button.on,.primary,.day.sel{background:linear-gradient(135deg,#ffe680,#f2a900);color:#000;box-shadow:0 0 16px #ffbf1f80}
+.card{border-color:#c99722;background:linear-gradient(145deg,#2e2208,#120e06);box-shadow:0 4px 20px #ffbf1f26}
+.grid .day{border-color:var(--line)}.grid span{color:var(--gold)}
+.chip,.chip.pending,.chip.declined{border:0;border-radius:4px;padding:1px 4px;font-weight:500;color:#000}
+.chip.accepted{background:#2ee6a0}.chip.pending{background:#ffb02e}.chip.declined{background:#ff5c7a}
+.stats b{font-size:30px}.stats .card:first-child b{color:#2ee6a0}.stats .card:nth-child(2) b{color:#ff5c7a}
+.bar{height:12px}.bar i{background:linear-gradient(90deg,#f2a900,#ffe680)}
+html{background:#000}body{background:none;text-shadow:0 1px 3px #000}button,.chip{text-shadow:none}h1{text-shadow:none;margin-right:auto}header{justify-content:flex-start}
+.lava{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:url(#goo);opacity:.5;pointer-events:none}
+.lava i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:100%;border-radius:50%;background:linear-gradient(#ffe27a,#b97a00);animation:rise var(--t) ease-in-out var(--d) infinite alternate}
+@keyframes rise{from{transform:translateY(-25%) scale(1,1.2)}50%{transform:translate(30px,-60vh) scale(1.15,.9)}to{transform:translate(-20px,calc(-100vh - 30%)) scale(.85,1.1)}}
+@media(prefers-reduced-motion:reduce){.lava i{animation-play-state:paused}}
+dialog{margin:0 auto 0 0;height:100%;max-height:100%;width:min(340px,88vw);color:var(--text);background:#0d0a04;border:0;border-right:2px solid var(--gold);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:#000a}dialog[open]{animation:slide .25s}@keyframes slide{from{transform:translateX(-100%)}}
+.lava{filter:url(#goo) drop-shadow(0 0 14px #ffc329) drop-shadow(0 0 40px #ff9d00);opacity:.65}
+dialog.win{margin:auto;height:fit-content;max-height:90%;width:min(560px,94vw);border:1px solid var(--gold);border-radius:14px;box-shadow:0 0 40px #ffbf1f66}
+dialog.full{margin:0;width:100%;max-width:100%;height:100%;max-height:100%;border:0;background:radial-gradient(circle at 50% 0,#3a2905,#000 70%)}dialog.win[open],dialog.full[open]{animation:none}
+.board{display:flex;flex-wrap:wrap;gap:12px;max-width:820px;margin:12px auto;align-items:stretch}.board>.card{margin:0}.chart{flex:3 1 300px}.side{flex:1 1 200px}
+.cols{display:flex;gap:12px;height:260px;margin:12px 0}.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;min-width:0}.col i{display:block;background:linear-gradient(#ffe680,#d98f00);border-radius:6px 6px 0 0;box-shadow:0 0 16px #ffbf1f80}
+.col span{min-height:3em;font-size:13px}.col b,.side b{font:20px Marcellus,Georgia,serif;color:var(--gold)}.side p{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+#an{font-family:Manrope,system-ui,sans-serif;text-shadow:none;font-variant-numeric:tabular-nums}
+#an>.row{max-width:820px;margin:0 auto 20px;padding-bottom:14px;border-bottom:1px solid #ffcc3d66}#an button{font-size:13px;font-weight:600;border-radius:99px}
+#an h2{font:700 18px Manrope,system-ui,sans-serif;color:#fff3d0}
+#an .board{gap:16px}#an .board>.card{padding:22px;border:1px solid #ffcc3d55;border-top:3px solid var(--gold);border-radius:16px;background:linear-gradient(160deg,#2b2009,#0b0803 70%);box-shadow:0 14px 40px #000c,0 0 30px #ffbf1f22}
+#an .cols{gap:24px;margin:20px 0;background:repeating-linear-gradient(to top,#ffcc3d22 0 1px,transparent 1px 45px) left top/100% calc(100% - 40px) no-repeat}
+#an .col{align-items:center}#an .col i{width:min(64px,100%)}#an .col span{height:40px;min-height:0;padding-top:8px;color:var(--mute);font-size:12px;font-weight:600}
+#an .col:nth-child(2) i{background:linear-gradient(#fff6d8,#c9ae6a)}#an .col:nth-child(3) i{background:linear-gradient(#d8893a,#6e3a0c)}
+#an b{font:700 18px Manrope,system-ui,sans-serif;color:#ffd96a;margin-bottom:6px}
+#an .net{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:#ffcc3d1a;font-weight:600}#an .net b{font-size:28px;margin:0}
+#an .side p{align-items:center;margin:0;padding:13px 0;font-size:14px;border-color:#ffcc3d22}#an .side b{margin:0;font-size:20px}
+#dayw{padding:22px}.job{margin:16px 0;text-shadow:none;border-bottom:1px solid #ffcc3d55;padding-bottom:12px;font-family:Manrope,system-ui,sans-serif}
+.job h3{font:700 20px Manrope,system-ui,sans-serif;color:#fff3d0}.job h4{margin:18px 0 8px;font-size:13px;color:var(--gold)}
+.job dl{display:grid;grid-template-columns:auto 1fr;margin:12px 0 0;font-size:14px}.job dt,.job dd{margin:0;padding:8px 0;border-bottom:1px solid #ffffff14}.job dt{color:var(--mute);padding-right:20px}.job dd{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.name input{grid-column:1/-1;width:100%}.job button,.job input{font-size:14px}
+.foot{display:flex;justify-content:space-between;margin-top:14px}button.link{background:none;border:0;padding:6px 0;color:var(--gold)}
+#dayw{padding:16px}#dayw .job{margin:10px 0;padding-bottom:8px}#dayw .job h3{font-size:17px}#dayw .job h4{display:none}
+#dayw .job dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}#dayw .job dt,#dayw .job dd{padding:0;border:0;text-align:left}#dayw .job dt{font-size:11px}#dayw .job dd{font-size:13px}
+#dayw .acts{gap:6px;margin-top:6px}#dayw .acts.name{grid-template-columns:minmax(0,1fr) auto auto}#dayw .name input{grid-column:auto;min-width:0}#dayw .job button,#dayw .job input{padding:6px 10px;font-size:13px}
+#dayw .foot{margin-top:4px}#dayw .job button.link{padding:4px 0}
+#drawer .item{display:block;width:100%;text-align:left;background:none;color:var(--text);border:0;border-bottom:1px solid #ffcc3d55;border-radius:0;box-shadow:none;padding:16px 10px}
+#drawer .item:hover,#drawer .item:focus-visible,#drawer .item:active{color:#ffe680;background:#ffcc3d1a;box-shadow:0 0 24px #ffbf1f80;text-shadow:0 0 10px #ffbf1f}
+.wrap{max-width:640px;margin:auto}.wrap>.row{justify-content:flex-start}#team h3{margin-top:20px}
+#drawer .item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffcc3d55;border-radius:0;padding:16px 10px}
+dialog .lava{opacity:.5}
+.lava.mini{position:absolute;filter:url(#goo2) drop-shadow(0 0 8px #ffc329) drop-shadow(0 0 18px #ff9d00);opacity:.4}
+.lava.mini i{width:calc(var(--s)*.3);height:calc(var(--s)*.3);animation-name:float}
+@keyframes float{from{top:100%}to{top:-5%}}
+#team{font-family:Manrope,system-ui,sans-serif;text-shadow:none}#team h2{font:700 22px Manrope,system-ui,sans-serif;color:#fff3d0}#team h3{font:700 14px Manrope,system-ui,sans-serif}
+.mate{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:8px 0;background:#140f05e6;border:1px solid #ffcc3d40;border-radius:99px}.mate .who{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.face{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ffe680,#d98f00);color:#000;font-weight:700}
+#join{grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;padding:20px;border-radius:16px}#join h3{grid-column:1/-1;margin:0}#join input,#join select{height:44px;border-radius:10px}#join button{grid-column:1/-1;height:46px;border-radius:99px;font-weight:700}
+@media(max-width:420px){#join{grid-template-columns:1fr}}
+#dayw .job{background:#0d0a04d9;border-radius:10px;padding:10px}
+.chip.due{background:#000;color:#ffe680;border:1px solid #ffcc3d}.chip.due.late{color:#ff8da1;border-color:#ff5c7a}.chip.due.sent{color:#2ee6a0;border-color:#2ee6a0}
+#dayw .acts:not(.name){grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+#dayw .pick{margin:8px 0 2px;color:var(--gold);font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.pair button{min-height:52px;font-weight:600;border-radius:12px}
+#cal .grid .day,dialog .card,#an .board>.card,#an .net,#team .mate,#dayw .job,dialog.win,dialog.win button:not(.ham):not(.link),dialog.full button:not(.ham):not(.link):not(#p2):not(#n2),dialog.win input,dialog.win select,dialog.full input,dialog.full select,dialog.win label input,dialog.full label input,dialog.full label select{background:linear-gradient(135deg,#ffffff2e,#ffffff0a 40%,#ffcc3d0f 70%,#ffffff1f);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);border:1px solid #ffffff38;box-shadow:inset 1px 1px 1px #ffffff80,inset -1px -1px 1px #ffffff26,0 8px 24px #0007;color:var(--text);border-radius:18px}
+#cal .grid .day{border-radius:14px}#dayw .acts button,#dayw .pair button,#join button{border-radius:99px}
+#cal .grid .day.sel,dialog button.primary:not(.ham),dialog.win button.on:not(.ham),dialog.full button.on:not(.ham){background:linear-gradient(135deg,#fff3b0e6,#ffcc3dbf 45%,#f2a900a6);color:#000;border-color:#fff7cc99;text-shadow:none}
+dialog.win{background:linear-gradient(135deg,#3a2c0ccc,#0b0803bf 50%,#2a1f08cc)}
+select option{background:#1f1808}
+body,button,input,select{font-family:Manrope,system-ui,sans-serif}
+button,input,select,summary{min-height:44px}button{transition:filter .15s,transform .15s}button:hover{filter:brightness(1.2)}button:active{transform:scale(.97)}
+#cal .grid .day{min-height:76px;padding:4px 3px}.day.today>div{color:var(--gold);font-weight:700}.day.sel.today>div{color:#000}
+.grid .chip,.grid .chip.pending,.grid .chip.accepted,.grid .chip.declined,.grid .chip.due{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.25;font-weight:600;color:#fff6dd;background:#000a;border:0;border-left:2px solid #ffb02e;border-radius:4px;padding:1px 3px}
+.grid .chip.accepted{border-left-color:#2ee6a0}.grid .chip.declined{border-left-color:#ff5c7a;color:#c9bda0}.grid .chip.due{border-left-color:var(--gold);color:#ffe680}.grid .chip.due.late{border-left-color:#ff5c7a;color:#ff9fb0}.grid .chip.due.sent{border-left-color:#2ee6a0;color:#8ff5cd}
+#salary h2{font-size:22px}#salary>.wrap>.row{margin-bottom:12px}#salary summary{cursor:pointer;font-weight:600;line-height:44px}.share{margin:8px 0}.mate b{color:var(--gold)}
+main{max-width:760px;padding:16px 12px 24px}header{margin-bottom:16px;gap:12px}header h1{flex:1;text-align:center;margin:0;padding-right:48px;font-size:32px}
+.ham{width:48px;height:48px;padding:0;border-radius:50%;flex:none}main>.row,#salary>.wrap>.row+.row{justify-content:space-between;flex-wrap:nowrap}#prev,#next,#p2,#n2,#p3,#n3{width:44px;padding:0;border-radius:50%}
+#cal .grid{gap:6px}#cal .grid .day{min-height:clamp(72px,calc((100dvh - 230px)/6),112px);display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:center;transition:transform .15s,filter .15s}
+@media(max-width:420px){#cal .grid{gap:3px}main{padding-inline:8px}}
+dialog::backdrop{background:#000b;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.wrap,#an .board,#an>.row{max-width:720px}#salary .card{margin:12px 0}#totals .mate{margin:6px 0}
+@media(prefers-reduced-motion:no-preference){
+dialog.full[open]{animation:appear .28s ease-out}dialog.win[open]{animation:rise-in .3s cubic-bezier(.2,.8,.2,1)}#drawer[open]{animation:slide .28s cubic-bezier(.2,.8,.2,1)}
+#an .col i{transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.8,.2,1)}}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}@keyframes rise-in{from{opacity:0;transform:translateY(40px)}}@keyframes grow{from{transform:scaleY(0)}}
+@media(max-width:600px){dialog.win{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+input,select,textarea{font-size:16px!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{touch-action:manipulation;overflow-x:hidden}
+@media(max-width:420px){#dayw .job dl{grid-template-columns:repeat(2,minmax(0,1fr))}#dayw .job dd{font-size:15px}#dayw .job dt{font-size:12px}#dayw .acts.name{grid-template-columns:1fr 1fr}#dayw .name input{grid-column:1/-1}}
+#pinbox{max-width:300px;margin:6vh auto;text-align:center}#dots{display:flex;justify-content:center;gap:18px;margin:18px}#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}#dots i.on{background:var(--gold)}#dots[hidden],#pad[hidden]{display:none}
+#pad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px}#lock #pad button{width:72px;height:72px;border-radius:50%;font-size:26px;padding:0}#oldf{grid-template-columns:1fr}
+#cal .grid{gap:4px}#cal .grid .day{min-height:64px;height:64px;align-items:center;justify-content:center;gap:2px}.day .chip{display:none}
+#cal .grid .day .chip{display:inline-block;width:6px;height:6px;font-size:0;padding:0;margin:0 1px;border:0;border-radius:50%;background:#ffb02e}#cal .grid .day .chip.accepted{background:#2ee6a0}#cal .grid .day .chip.declined{background:#ff5c7a}#cal .grid .day .chip.due{background:#fff6dd;border-radius:1px}#cal .grid .day .chip.due.late{background:#ff5c7a}#cal .grid .day .chip.due.sent{background:#2ee6a0}
+#upc{margin:14px 0;padding:12px 16px}#upc h2{font-size:18px}#upc .ev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #ffcc3d33;border-radius:0;padding:8px 0}#upc .ev b{flex:0 0 56px;color:var(--gold);font-size:13px}#upc .ev span{flex:1;min-width:0;overflow-wrap:anywhere}#upc .ev small{color:var(--mute)}
+#new{width:100%;min-height:52px;border-radius:99px;font-weight:700}
+@media(max-width:600px){dialog.win{height:100%;max-height:100%;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top,0px))!important}#dayw .job dl{grid-template-columns:1fr;gap:0}#dayw .job dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffcc3d33}}
+[hidden]{display:none!important}
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
+dialog.full,dialog.win{background:#000000a6}dialog::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(dialog.full[open]) main,body:has(#dayw[open]) main{visibility:hidden}
+#teamlock{display:none}body.team #teamlock{display:block;width:100%;margin-top:10px}body.team .ham,body.team #adddl,body.team .pair{grid-template-columns:1fr}body.team .ham,body.team #adddl{display:none}
+#dayw .job>button.primary{width:100%;margin-top:6px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="18"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><filter id="goo2"><feGaussianBlur in="SourceGraphic" stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter></svg>
+<div class="lava" aria-hidden="true"><i style="--s:220px;--x:-5%;--t:19s;--d:-3s"></i><i style="--s:130px;--x:18%;--t:13s;--d:-9s"></i><i style="--s:180px;--x:40%;--t:23s;--d:-15s"></i><i style="--s:100px;--x:58%;--t:11s;--d:-2s"></i><i style="--s:240px;--x:70%;--t:21s;--d:-12s"></i><i style="--s:140px;--x:85%;--t:15s;--d:-6s"></i></div>
+<main>
+<header><button class="ham" aria-label="Open menu">☰</button><h1>Velvet Dates</h1></header>
+<p id="note" role="status">Connecting to the shared database…</p>
+<div class="row"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
+<section id="cal"><div class="grid" id="grid"></div><div id="upc" class="card"></div><button class="primary" id="new">Schedule a new job</button><button id="teamlock">Lock</button></section>
+<dialog class="win" id="dayw" aria-labelledby="dayname"><div class="row"><h2 id="dayname"></h2><button id="dayx" aria-label="Close">✕</button></div><p id="err" role="alert"></p><div id="list"></div><div id="form"></div><div class="pair"><button class="primary" id="add">Schedule a new job</button><button class="primary" id="adddl">Add a deadline</button></div></dialog>
+<dialog id="drawer" aria-label="Menu"><div class="row"><h2>Menu</h2><button id="shut" aria-label="Close menu">✕</button></div><nav><button class="item" data-go="">Calendar</button><button class="item" data-go="an">Analytics</button><button class="item" data-go="team">Team Members</button><button class="item" data-go="salary">Salary Split</button><button class="item" id="tpin">Set external PIN</button><button class="item" id="locknow">Lock now</button><button class="item" id="bsave">Save backup</button><button class="item" id="bload">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></nav></dialog>
+<dialog class="full" id="salary" aria-labelledby="sh"><div class="wrap"><div class="row"><button class="ham" aria-label="Open menu">☰</button><h2 id="sh">Salary Split</h2></div><div class="row"><button id="p3" aria-label="Previous month">‹</button><h3 id="sm"></h3><button id="n3" aria-label="Next month">›</button></div><p class="mute">Enter each person’s share or tap Split equally, then Save split. The amount available is the quote minus expenses.</p><div id="totals"></div><div id="paylist"></div></div></dialog>
+<dialog class="full" id="team" aria-labelledby="th"><div class="wrap"><div class="row"><button class="ham" aria-label="Open menu">☰</button><h2 id="th">Team Members</h2></div><p id="terr" role="alert"></p><div id="people"></div>
+<form id="join" class="card"><h3>Add a team member</h3><label>Name<input name="n" placeholder="Full name" autocomplete="off" required></label><label>Role<select name="role"><option>Member</option><option>Founder</option></select></label><button class="primary">Add team member</button></form></div></dialog>
+<dialog class="full" id="an" aria-labelledby="pm"><div class="row"><button class="ham" aria-label="Open menu">☰</button><div class="row"><button id="p2" aria-label="Previous month">‹</button><h2 id="pm"></h2><button id="n2" aria-label="Next month">›</button></div></div><div id="stats"></div></dialog>
+</main>
+<dialog class="win" id="tp" aria-labelledby="tph"><form id="tpf"><h2 id="tph">External PIN</h2><p>People using this PIN can only add jobs and see jobs added with this PIN.</p><label>New 4-digit PIN<input id="tpv" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><p id="tpm" role="alert"></p><button class="primary">Save PIN</button><button type="button" id="tpx">Close</button></form></dialog><dialog class="full" id="lock" aria-labelledby="lh"><div id="pinbox"><h2 id="lh">Velvet Dates</h2><p id="lm"></p><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="le" role="alert"></p><div id="pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button></div><form id="oldf" hidden><label>Old password<input id="oldpw" type="password" required></label><button class="primary">Continue</button></form></div></dialog>
+<script>
+(()=>{const KEY='velvet-dates',$=id=>document.getElementById(id),subs={};
+const b64=a=>{let t='';new Uint8Array(a).forEach(c=>t+=String.fromCharCode(c));return btoa(t)},un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+let data,key,salt,queue=Promise.resolve(),ready;
+const derive=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+const persist=async d=>{const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(d)));localStorage.setItem(KEY,JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(c),pin:1}))};
+const snap=c=>({docs:Object.entries(data[c]||{}).map(([id,d])=>({id,data:()=>d}))});
+const write=(path,d)=>{const job=queue.then(async()=>{const[c,id]=path.split('/'),next=JSON.parse(JSON.stringify(data));next[c]=next[c]||{};if(d)next[c][id]=d;else delete next[c][id];await persist(next);data=next;subs[c]&&subs[c](snap(c))});queue=job.catch(()=>{});return job};
+const db={doc:p=>({set:d=>write(p,d),delete:()=>write(p,null)}),collection:c=>({onSnapshot:f=>{subs[c]=f;f(snap(c))}})};
+window.claude={use:()=>new Promise(r=>ready=()=>r(db))};
+const stored=localStorage.getItem(KEY),old=stored&&JSON.parse(stored),first=!old||!old.salt;
+let fails=0,pin='',busy=false,mode=first?'new':old.pin?'enter':'old';
+const show=()=>{$('lm').textContent={new:'Choose a 4-digit PIN. If you forget it, your data cannot be recovered.',enter:'Enter your PIN',old:'Enter your old password once. You will then choose a PIN.'}[mode];$('pad').hidden=$('dots').hidden=mode==='old';$('oldf').hidden=mode!=='old';[...$('dots').children].forEach((d,n)=>d.className=n<pin.length?'on':'')};
+const openOwner=async pw=>{const v=JSON.parse(stored);salt=un(v.salt);key=await derive(pw,salt);try{data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(v.iv)},key,un(v.data))))}catch(x){await new Promise(r=>setTimeout(r,1000*++fails));throw new Error(mode==='old'?'Wrong password.':'Wrong PIN.')}};
+const openTeam=async pw=>{const t=JSON.parse(localStorage.getItem('velvet-team')||'null');if(!t)return false;try{const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(t.iv)},await derive(pw,un(t.salt)),un(t.k));key=await crypto.subtle.importKey('raw',raw,'AES-GCM',true,['encrypt','decrypt']);const v=JSON.parse(localStorage.getItem(KEY));salt=un(v.salt);data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(v.iv)},key,un(v.data))));return true}catch(x){return false}};
+const open=async pw=>{if(mode==='enter'&&await openTeam(pw)){window.role='team';document.body.classList.add('team');return}await openOwner(pw)};
+window.setTeamPin=async p=>{const v=JSON.parse(localStorage.getItem(KEY));try{await crypto.subtle.decrypt({name:'AES-GCM',iv:un(v.iv)},await derive(p,un(v.salt)),un(v.data));return false}catch(x){}
+const s2=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(p,s2),await crypto.subtle.exportKey('raw',key));localStorage.setItem('velvet-team',JSON.stringify({salt:b64(s2),iv:b64(iv),k:b64(k)}));return true};
+const done=()=>{$('lock').close();ready()};
+const run=async fn=>{busy=true;$('le').textContent='';try{await fn()}catch(x){$('le').textContent=x.message}pin='';busy=false;show()};
+const press=k=>{if(busy||mode==='old')return;if(k==='del')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;show();if(pin.length<4)return;
+run(async()=>{if(mode==='new'){salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pin,salt);data=data||old||{jobs:{},people:{}};await persist(data)}else await open(pin);done()})};
+$('pad').onclick=e=>{const k=e.target.dataset.k;if(k)press(k)};
+document.addEventListener('keydown',e=>{if($('lock').open&&/^[0-9]$/.test(e.key))press(e.key)});
+$('oldf').onsubmit=e=>{e.preventDefault();run(async()=>{await open($('oldpw').value);mode='new'})};
+$('lock').oncancel=e=>e.preventDefault();$('lock').showModal();show();
+let picking=false;
+document.addEventListener('click',e=>{if(e.target.id==='bload')picking=true},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&key&&!picking)location.reload()});
+window.backup={async save(){const file=new File([localStorage.getItem(KEY)],'velvet-dates-backup.json',{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){picking=true;try{await navigator.share({files:[file]})}catch(e){}picking=false;return}
+const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click()},
+async restore(file){picking=false;try{const t=await file.text(),v=JSON.parse(t);if(!v.salt||!v.iv||!v.data)throw 0;if(!confirm('Replace everything with this backup? You will need the PIN or password it was made with.'))return;localStorage.setItem(KEY,t);localStorage.removeItem('velvet-team');location.reload()}catch(e){alert('That file is not a Velvet Dates backup.')}}};
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,fn,c)=>{const b=el('button',c,x);b.type='button';b.onclick=fn;return b};
+const money=n=>(+n||0).toLocaleString();
+let jobs=[],sel=iso(new Date()),view=new Date(),db=null,ready=false;view.setDate(1);
+
+async function save(id,data){
+  if(!ready){$('note').textContent='Still connecting. Try again in a moment.';return false}
+  try{const r=db.doc('jobs/'+id);data===null?await r.delete():await r.set(data);return true}
+  catch(e){$('err').textContent=$('note').textContent='Not saved. Phone storage may be full or blocked.';return false}
+}
+function render(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $('month').textContent=view.toLocaleDateString('en',{month:'long',year:'numeric'});
+  const g=$('grid');g.replaceChildren(...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>el('span','',d)));
+  for(let i=(view.getDay()+6)%7;i;i--)g.append(el('div'));
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const k=iso(new Date(y,m,d)),b=btn('',()=>{sel=k;$('form').replaceChildren();$('err').textContent='';render();$('dayw').showModal()},'day'+(k===sel?' sel':'')+(k===iso(new Date())?' today':''));
+    b.append(el('div','',d),...jobs.filter(j=>j.date===k).map(j=>el('span','chip '+j.status,j.title)),...dueOn(k).map(j=>el('span','chip due'+(j.uploaded?' sent':late(j)?' late':''),'⬆ '+j.title)));g.append(b);
+  }
+  $('dayname').textContent=new Date(sel+'T12:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'});
+  const day=jobs.filter(j=>j.date===sel);
+  const due=dueOn(sel).filter(j=>j.date!==sel);
+  $('list').replaceChildren(...day.map(card),...(due.length?[el('h3','','Uploads due this day'),...due.map(card)]:[]));
+  if(!day.length&&!due.length)$('list').append(el('p','mute','No job for this day.'));
+  stats();
+}
+const nice=k=>k&&new Date(k+'T12:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
+const late=j=>j.deadline&&!j.uploaded&&j.status!=='declined'&&j.deadline<iso(new Date());
+const dueOn=k=>jobs.filter(j=>j.deadline===k&&j.status!=='declined');
+function card(j){
+  if(window.role==='team'){const c=el('article','job');c.append(el('h3','',j.title),el('p','',j.desc||''),el('p','','Amount: '+money(j.quote)));return c}
+  const c=el('article','job'),head=el('div','row'),dl=el('dl');
+  head.append(el('h3','',j.title),el('span','chip '+j.status,j.status[0].toUpperCase()+j.status.slice(1)));
+  for(const[k,v]of[['Shoot date',nice(j.date)],['Partner company',j.company],['Job reference',j.code],['Quote',money(j.quote)],['Expenses',money(j.cost)],['Assigned to',j.person]]){if(!v)continue;const d=el('div');d.append(el('dt','',k),el('dd','',v));dl.append(d)}
+  const who=el('input');who.placeholder='Your name';who.value=j.person||'';who.setAttribute('aria-label','Your name');
+  const answer=status=>{if(!who.value.trim())return who.focus();save(j.id,{...strip(j),status,person:who.value.trim()})};
+  const flag=(k,x)=>{const b=btn((j[k]?'✓ ':'')+x,()=>save(j.id,{...strip(j),[k]:!j[k]}),j[k]?'on':'');b.setAttribute('aria-pressed',!!j[k]);return b};
+  const part=(title,cls,...kids)=>{const d=el('div',cls);d.append(...kids);c.append(el('h4','',title),d)};
+  c.append(head,dl);if(j.desc)c.append(el('p','',j.desc));
+  part('Response','acts name',who,btn('Accept',()=>answer('accepted'),j.status==='accepted'?'on':''),btn('Decline',()=>answer('declined'),j.status==='declined'?'on':''));
+  const dl2=el('input');dl2.type='date';dl2.min=j.date;dl2.value=j.deadline||'';
+  dl2.onchange=()=>{const v=dl2.value;if(v&&v<j.date){$('err').textContent='The upload deadline cannot be before the shoot date.';dl2.value=j.deadline||'';return}$('err').textContent='';dl2.blur();save(j.id,{...strip(j),deadline:v})};
+  const pick=el('label','pick','Upload deadline');pick.append(dl2);c.append(pick);
+  part('Progress','acts',flag('done','Completed'),...(sel===j.deadline?[flag('uploaded','Results uploaded')]:[]),flag('paid','Payment received'));
+  let sure=false;const del=btn('Delete',()=>{if(sure)save(j.id,null);else{sure=true;del.textContent='Tap again to delete'}},'link');
+  if(j.status!=='declined')c.append(btn('Split salary',()=>{view=new Date(j.date.slice(0,7)+'-01T12:00');$('dayw').close();render();$('salary').showModal()},'primary'));
+  const foot=el('div','foot');foot.append(btn('Edit details',()=>form(j),'link'),del);c.append(foot);return c;
+}
+const strip=({id,...d})=>d;
+function form(j){
+  const team=window.role==='team';
+  const f=el('form','card'),inputs={};
+  for(const[k,l,t]of[['title','Job','text'],['desc','Description','text'],['company','Partner company (optional)','text'],['code','Job reference','text'],['date','Shoot date','date'],['deadline','Upload deadline','date'],['quote','Quote','number'],['cost','Expenses','number'],['person','Assigned to','text']].filter(x=>!team||['title','desc','date','quote'].includes(x[0]))){
+    const lab=el('label','',team&&k==='quote'?'Amount':l),i=el('input');i.type=t;if(t==='number'){i.min=0;i.step='any'}
+    i.value=j?j[k]??'':k==='date'?sel:'';i.required=k==='title'||k==='date';inputs[k]=i;lab.append(i);f.append(lab);
+  }
+  const row=el('div','row'),ok=el('button','primary','Save job');
+  row.append(ok,btn('Cancel',()=>f.remove()));f.append(row);
+  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;
+    const cur=j&&jobs.find(x=>x.id===j.id);
+    if(inputs.deadline&&inputs.deadline.value&&inputs.deadline.value<inputs.date.value){$('err').textContent='The upload deadline cannot be before the shoot date.';ok.disabled=false;return}
+    $('err').textContent='';
+    const d={status:'pending',done:false,paid:false,uploaded:false,by:team?'team':'owner',...(cur?strip(cur):{})};
+    for(const k in inputs)d[k]=inputs[k].value.trim();
+    d.quote=+d.quote||0;d.cost=+d.cost||0;
+    if(await save(j?j.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d)){sel=d.date;view=new Date(d.date.slice(0,7)+'-01T12:00');f.remove();render()}else ok.disabled=false;
+  };
+  $('form').replaceChildren(f);inputs.title.focus();
+}
+function stats(){
+  $('pm').textContent=$('month').textContent;
+  const m=iso(view).slice(0,7),a=jobs.filter(j=>j.date.startsWith(m)),live=a.filter(j=>j.status!=='declined');
+  const sum=(l,k)=>l.reduce((s,j)=>s+(+j[k]||0),0),got=sum(a.filter(j=>j.paid),'quote'),spent=sum(a,'cost');
+  const box=el('div','board'),chart=el('div','card chart'),cols=el('div','cols'),side=el('div','card side');
+  const due=sum(live.filter(j=>!j.paid),'quote'),max=Math.max(got,due,spent,1);
+  const n=f=>a.filter(f).length,L=f=>live.filter(f).length;
+  for(const[l,v]of[['Received',got],['Still to be paid',due],['Spent',spent]]){
+    const c=el('div','col'),bar=el('i');bar.style.height=v/max*180+'px';
+    c.append(el('b','',money(v)),bar,el('span','',l));cols.append(c)}
+  const net=el('div','net','Net profit');net.append(el('b','',money(got-spent)));chart.append(el('h2','','Money'),cols,net);
+  side.append(el('h2','','Jobs'));
+  for(const[l,v]of[['Total',a.length],['Accepted',n(j=>j.status==='accepted')],['Declined',n(j=>j.status==='declined')],['Awaiting answer',n(j=>j.status==='pending')],['Completed',L(j=>j.done)],['Payment received',L(j=>j.paid)],['Results uploaded',L(j=>j.uploaded)],['Uploads overdue',L(late)]]){
+    const p=el('p','',l);p.append(el('b','',v));side.append(p)}
+  box.append(chart,side);$('stats').replaceChildren(box);pay();upcoming();
+}
+document.querySelectorAll('.ham').forEach(b=>b.onclick=()=>$('drawer').showModal());$('shut').onclick=()=>$('drawer').close();
+document.querySelectorAll('.item').forEach(b=>b.onclick=()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(b.dataset.go)$(b.dataset.go).showModal()});
+let people=[];
+async function person(id,data){
+  $('terr').textContent='';
+  if(!ready){$('terr').textContent='Still connecting. Try again in a moment.';return false}
+  try{const d=db.doc('people/'+id);data?await d.set(data):await d.delete();return true}
+  catch(e){$('terr').textContent='Not saved. Phone storage may be full or blocked.';return false}
+}
+const share=(pool,n)=>{const c=Math.round(Math.max(pool,0)*100);return Array.from({length:n},(_,i)=>(Math.floor(c/n)+(i<c%n?1:0))/100)};
+function pay(){
+  $('sm').textContent=$('month').textContent;
+  if(document.activeElement.matches('#paylist input'))return;
+  const list=jobs.filter(j=>j.date.startsWith(iso(view).slice(0,7))&&j.status!=='declined'),sum={};
+  for(const j of list)for(const x of j.split||[]){sum[x.id]=sum[x.id]||{name:x.name,amt:0};sum[x.id].amt+=x.amt}
+  $('totals').replaceChildren(...Object.values(sum).map(x=>{const d=el('div','mate');d.append(el('span','who',x.name),el('b','',money(x.amt)));return d}));
+  $('paylist').replaceChildren(...list.map(j=>{
+    const d=el('details','card'),pool=(+j.quote||0)-(+j.cost||0),old=j.split||[],msg=el('p','');msg.setAttribute('role','alert');
+    d.open=true;
+    d.append(el('summary','',`${j.title}: ${money(pool)} to split${old.length?' (saved)':''}`));
+    const who=[...people,...old.filter(x=>!people.some(q=>q.id===x.id))];
+    const rows=who.map(q=>{const l=el('label','share',q.name),i=el('input');i.type='number';i.min=0;i.step='any';i.value=old.find(x=>x.id===q.id)?.amt??'';l.append(i);d.append(l);return{id:q.id,name:q.name,i}});
+    if(!who.length){d.append(el('p','mute','There is no one to split between yet.'),btn('Add team members',()=>{$('salary').close();$('team').showModal()},'primary'));return d}
+    if(pool<=0)d.append(el('p','mute','Add a quote higher than the expenses to this job first.'));
+    const acts=el('div','pair');
+    acts.append(btn('Split equally',()=>share(pool,rows.length).forEach((v,n)=>rows[n].i.value=v)),btn('Save split',async()=>{
+      const split=rows.map(x=>({id:x.id,name:x.name,amt:+x.i.value||0})).filter(x=>x.amt);
+      const total=split.reduce((t,x)=>t+x.amt,0);
+      if(split.some(x=>x.amt<0)||total>Math.max(pool,0)+0.001){msg.textContent=`Shares must be positive and add up to no more than ${money(pool)}.`;return}
+      document.activeElement.blur();
+      if(!await save(j.id,{...strip(j),split}))msg.textContent='Not saved. Check your connection and access.';
+    },'primary'));
+    d.append(acts,msg);return d}));
+  if(!list.length)$('paylist').append(el('p','mute','No jobs this month.'));
+}
+function upcoming(){
+  const today=iso(new Date());
+  const list=jobs.filter(j=>j.status!=='declined').flatMap(j=>[[j.date,'Shoot',j],...(j.deadline&&!j.uploaded?[[j.deadline,'Upload due',j]]:[])]).filter(x=>x[0]>=today).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,3);
+  $('upc').replaceChildren(el('h2','','Upcoming'),...(list.length?list.map(([k,type,j])=>{const b=btn('',()=>openDay(k),'ev');b.append(el('b','',new Date(k+'T12:00').toLocaleDateString('en',{day:'numeric',month:'short'})),el('span','',j.title),el('small','',type));return b}):[el('p','mute','No upcoming events yet.')]));
+}
+function openDay(k){sel=k;view=new Date(k.slice(0,7)+'-01T12:00');$('form').replaceChildren();$('err').textContent='';render();$('dayw').showModal()}
+$('new').onclick=()=>{openDay(iso(new Date()));form()};
+function circle(){
+  pay();
+  $('people').replaceChildren(...['Founder','Member'].flatMap(role=>{
+    const list=people.filter(x=>x.role===role);
+    return [el('h3','',role+'s'),...(list.length?list.map(x=>{
+      const row=el('div','mate');let sure=false;
+      const b=btn('Remove',()=>{if(sure)person(x.id,null);else{sure=true;b.textContent='Tap again to remove'}});
+      b.className='link';row.append(el('span','face',(x.name[0]||'?').toUpperCase()),el('span','who',x.name),b);return row}):[el('p','mute','No one added yet.')])]}));
+}
+$('join').onsubmit=async e=>{e.preventDefault();const f=e.target,name=f.elements.n.value.trim();
+  if(name&&await person(Date.now().toString(36),{name,role:f.elements.role.value}))f.reset()};
+circle();
+$('dayx').onclick=()=>$('dayw').close();
+$('drawer').onclick=e=>{if(e.target===$('drawer'))$('drawer').close()};
+const move=n=>{view.setMonth(view.getMonth()+n);sel=iso(view);render();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('grid').animate([{opacity:0,transform:`translateX(${n*24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})};
+$('prev').onclick=$('p2').onclick=$('p3').onclick=()=>move(-1);$('next').onclick=$('n2').onclick=$('n3').onclick=()=>move(1);$('add').onclick=()=>form();
+$('adddl').onclick=()=>{
+  const day=sel,open=jobs.filter(j=>j.status!=='declined'&&j.date<=day).sort((a,b)=>b.date.localeCompare(a.date));
+  const box=el('div','card'),pick=el('select'),label=el('label','','Which job is due on this day?');
+  for(const j of open){const o=el('option','',`${j.title}, shot ${nice(j.date)}${j.deadline?' (due '+nice(j.deadline)+')':''}`);o.value=j.id;pick.append(o)}
+  const ok=btn('Save deadline',async()=>{const j=jobs.find(x=>x.id===pick.value);if(j&&await save(j.id,{...strip(j),deadline:day}))box.remove()},'primary');
+  const row=el('div','row');row.style.marginTop='8px';row.append(...(open.length?[ok]:[]),btn('Cancel',()=>box.remove()));
+  if(open.length){label.append(pick);box.append(label)}else box.append(el('p','','There is no job shot on or before this day. Schedule the job first.'));
+  box.append(row);$('form').replaceChildren(box);
+};
+render();
+(async()=>{
+  const fail=()=>$('note').textContent='The shared database is not available. Sign in and open the published app.';
+  try{db=window.claude&&await window.claude.use('db');if(!db)return fail();
+    db.collection('jobs').onSnapshot(s=>{ready=true;jobs=s.docs.map(d=>({...d.data(),id:d.id})).filter(j=>typeof j.date==='string'&&(window.role!=='team'||j.by==='team'));$('note').textContent='';
+      if(!document.activeElement.matches('#list input'))render();else stats()},fail);
+    db.collection('people').onSnapshot(s=>{people=s.docs.map(d=>({...d.data(),id:d.id}));circle()},fail);
+  }catch(e){fail()}
+})();
+</script><script>
+document.getElementById('bsave').addEventListener('click',()=>backup.save());
+document.getElementById('bload').addEventListener('click',()=>document.getElementById('bfile').click());
+document.getElementById('bfile').onchange=e=>{if(e.target.files[0])backup.restore(e.target.files[0]);e.target.value=''};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+const q=i=>document.getElementById(i);
+q('tpin').onclick=()=>{q('drawer').close();q('tpm').textContent='';q('tpv').value='';q('tp').showModal()};q('tpx').onclick=()=>q('tp').close();
+q('tpf').onsubmit=async e=>{e.preventDefault();q('tpm').textContent=await setTeamPin(q('tpv').value)?'External PIN saved.':'Choose a PIN different from yours.'};
+q('locknow').onclick=q('teamlock').onclick=()=>location.reload();
+</script></body></html>
